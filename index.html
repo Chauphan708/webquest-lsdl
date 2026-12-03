@@ -1,506 +1,140 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title id="ui-page-title">WebQuest Lịch sử và Địa lí 5 - Trường Tiểu học Trung Nhứt</title>
-  
-  <!-- Phông chữ tiếng Việt chuẩn Be Vietnam Pro -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- CSS Tuỳ chỉnh Pastel nam tính -->
-  <link rel="stylesheet" href="assets/css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebQuest Lịch sử &amp; Địa lí 5 - Trường Tiểu học Trung Nhứt</title>
+  <meta name="description" content="Không gian học tập số môn Lịch sử và Địa lí lớp 5A2 (Bộ sách Kết nối tri thức với cuộc sống) theo mô hình WebQuest kết hợp Trợ lý AI sư phạm tại Trường Tiểu học Trung Nhứt, TP. Cần Thơ." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232E4057'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='26' fill='%23FFFFFF'%3E5A2%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/css/style.css" />
 </head>
-<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+<body>
+  <canvas id="confetti-canvas" class="hidden" aria-hidden="true"></canvas>
+  <div id="toast-container" class="toast-host" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- ============================================================== -->
-  <!-- 1. THANH ĐIỀU HƯỚNG CHÍNH (HEADER)                              -->
-  <!-- ============================================================== -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 md:h-20">
-        
-        <!-- Logo & Tên trường -->
-        <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('portal')">
-          <div id="ui-header-class" class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-slate-800 text-white flex items-center justify-center font-bold text-lg md:text-xl shadow-sm">
-            5A2
-          </div>
-          <div>
-            <div id="ui-header-school" class="text-xs uppercase tracking-wider font-bold text-slate-500">Trường Tiểu học Trung Nhứt</div>
-            <div id="ui-header-title" class="text-base md:text-lg font-extrabold text-slate-900 leading-tight">WebQuest Lịch sử & Địa lí 5</div>
-          </div>
-        </div>
+  <div id="offline-sync-banner" class="offline-sync-banner hidden" role="status">
+    <div class="wrap offline-banner-inner">
+      <span>Có <strong id="offline-pending-count" class="nums">0</strong> bài nộp đang chờ mạng ổn định để gửi lên Google Drive.</span>
+      <button type="button" class="btn btn-secondary btn-sm" data-action="flush-offline-queue">Gửi đồng bộ ngay</button>
+    </div>
+  </div>
 
-        <!-- Menu điều hướng -->
-        <nav class="hidden md:flex items-center gap-6">
-          <a href="#" data-nav="portal" class="text-sm font-bold text-slate-900 border-b-2 border-slate-800 py-2">
-            Trang chủ
-          </a>
-          <a href="#" data-nav="submission" class="text-sm font-semibold text-slate-600 hover:text-slate-900 py-2">
-            📸 Nộp bài 1 chạm
-          </a>
-          <a href="#" data-nav="showcase" class="text-sm font-semibold text-slate-600 hover:text-slate-900 py-2">
-            🏆 Bảng Vinh danh
-          </a>
-        </nav>
+  <header class="site-header" id="site-header">
+    <div class="wrap header-inner">
+      <button type="button" class="brand-lockup" data-action="go-portal" aria-label="Về Trang chủ WebQuest lớp 5A2">
+        <span class="brand-badge nums" id="hdr-class-badge">5A2</span>
+        <span class="brand-text-col">
+          <strong class="brand-title" id="hdr-site-title">WebQuest Lịch sử &amp; Địa lí 5</strong>
+          <span class="brand-sub" id="hdr-school-name">Trường Tiểu học Trung Nhứt</span>
+        </span>
+      </button>
 
-        <!-- Nút Cài đặt GV & Nộp bài nhanh trên Mobile -->
-        <div class="flex items-center gap-2">
-          <button id="btn-open-admin" class="btn btn-secondary text-xs md:text-sm py-2 px-3 text-slate-700 hover:bg-slate-100" title="Cài đặt dành cho Giáo viên">
-            ⚙️ <span class="hidden sm:inline">Cài đặt GV</span>
-          </button>
-          <button onclick="navigateTo('submission')" class="btn btn-primary text-xs md:text-sm py-2 px-3 md:px-4" style="background-color: #2E4057;">
-            <span>🚀 Nộp bài</span>
-          </button>
-        </div>
-      </div>
+      <nav class="desktop-nav" aria-label="Điều hướng chính">
+        <button type="button" class="nav-pill is-active" data-nav-view="portal" data-action="go-portal" aria-current="page">
+          <span id="nav-lbl-portal">Trang chủ</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav-view="submission" data-action="go-submission" aria-current="false">
+          <span id="nav-lbl-submission">Nộp bài</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav-view="showcase" data-action="go-showcase" aria-current="false">
+          <span id="nav-lbl-showcase">Bảng Vinh danh</span>
+        </button>
+        <button type="button" class="nav-pill nav-pill-ai" id="ai-floating-btn" data-action="toggle-ai-chat">
+          <span class="ai-float-avatar" id="ai-floating-avatar" aria-hidden="true"></span>
+          <span id="ai-floating-name">Trợ lý AI</span>
+        </button>
+        <button type="button" class="nav-pill nav-pill-admin" data-action="open-admin">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span id="nav-lbl-admin">Cài đặt GV</span>
+        </button>
+      </nav>
     </div>
   </header>
 
-  <!-- ============================================================== -->
-  <!-- 2. NỘI DUNG CHÍNH (MAIN VIEWS)                                  -->
-  <!-- ============================================================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10">
-
-    <!-- VIEW 1: TRANG CHỦ / PORTAL -->
-    <section id="view-portal" class="space-y-10">
-      
-      <!-- Banner giới thiệu dự án (Hero) -->
-      <div class="p-8 md:p-12 rounded-3xl bg-slate-800 text-white relative overflow-hidden shadow-md">
-        <div class="relative z-10 max-w-3xl space-y-4">
-          <div id="ui-hero-tagline" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-700/80 text-xs font-semibold text-slate-200">
-            Chương trình GDPT 2018 • Lớp 5A2 • TP. Cần Thơ
-          </div>
-          <h1 id="ui-hero-heading" class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight">
-            Khám phá Lịch sử & Địa lí cùng WebQuest & Trí tuệ nhân tạo (AI)
-          </h1>
-          <p id="ui-hero-desc" class="text-slate-300 text-base md:text-lg leading-relaxed">
-            Chào mừng các em học sinh lớp 5A2 đến với không gian học tập số tương tác! Hãy nhập vai những nhà khảo cổ, phóng viên chiến trường và đại sứ tương lai để giải mã những bí mật ngàn năm và bảo vệ hành tinh xanh.
-          </p>
-          <div class="flex flex-wrap gap-4 pt-2">
-            <button id="ui-hero-btn-primary" onclick="navigateTo('topic', 'topic-02-quoc-gia-co')" class="btn btn-primary btn-large bg-amber-700 hover:bg-amber-800 text-white">
-              Bắt đầu khám phá Chủ đề 2 ➔
-            </button>
-            <button id="ui-hero-btn-secondary" onclick="navigateTo('submission')" class="btn btn-secondary btn-large bg-white/10 hover:bg-white/20 text-white border-white/20">
-              📸 Nộp sản phẩm của nhóm
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Chỉ số nổi bật (Stats Grid) -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="ui-stats-grid">
-        <!-- Render động bởi JS từ siteConfig -->
-      </div>
-
-      <!-- Danh mục 4 Chủ đề Lịch sử & Địa lí 5 -->
-      <div>
-        <div class="flex items-center justify-between mb-6">
-          <div>
-            <h2 class="text-2xl font-extrabold text-slate-900">Không gian WebQuest bài học</h2>
-            <p class="text-sm text-slate-600">Lựa chọn chủ đề em muốn tham gia thám hiểm:</p>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="portal-topics-grid">
-          <!-- Render tự động bởi JS -->
-        </div>
-      </div>
-
-      <!-- Hướng dẫn nộp bài 1 chạm cho học sinh -->
-      <div class="card p-6 md:p-8 bg-slate-100/70 border-slate-200" id="ui-guide-card">
-        <h3 id="ui-guide-heading" class="text-xl font-bold text-slate-900 mb-4 text-center">🌟 3 Bước nộp bài siêu dễ dàng cho học sinh lớp 5</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="bg-white p-5 rounded-xl border border-slate-200 text-center">
-            <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-2xl mb-3">1️⃣</div>
-            <h4 id="ui-guide-step1-title" class="font-bold text-slate-900 mb-1">Chọn nhóm</h4>
-            <p id="ui-guide-step1-desc" class="text-xs text-slate-600">Nhấp chọn tên nhóm (Rồng Vàng, Sao Vuông...). Không cần nhớ mật khẩu hay email.</p>
-          </div>
-          <div class="bg-white p-5 rounded-xl border border-slate-200 text-center">
-            <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-2xl mb-3">2️⃣</div>
-            <h4 id="ui-guide-step2-title" class="font-bold text-slate-900 mb-1">Chụp ảnh hoặc Ghi âm</h4>
-            <p id="ui-guide-step2-desc" class="text-xs text-slate-600">Bấm máy ảnh để chụp vở ghi, hoặc bấm nút đỏ để nói câu trả lời của nhóm em.</p>
-          </div>
-          <div class="bg-white p-5 rounded-xl border border-slate-200 text-center">
-            <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-2xl mb-3">3️⃣</div>
-            <h4 id="ui-guide-step3-title" class="font-bold text-slate-900 mb-1">Nhận huy hiệu</h4>
-            <p id="ui-guide-step3-desc" class="text-xs text-slate-600">Bấm Gửi bài, ngắm pháo hoa bung nở và xem bài mình trên Bảng Vinh Danh của lớp.</p>
-          </div>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- VIEW 2: CHI TIẾT CHỦ ĐỀ WEBQUEST (6 BƯỚC) -->
-    <section id="view-topic" class="hidden space-y-6">
-      <!-- Header chủ đề -->
-      <div id="topic-header"></div>
-
-      <!-- Thanh điều hướng 6 bước WebQuest -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none" id="topic-tabs-nav">
-        <!-- Render bởi JS -->
-      </div>
-
-      <!-- Khung nội dung bước đang chọn -->
-      <div id="topic-step-content" class="mt-4">
-        <!-- Render bởi JS -->
-      </div>
-    </section>
-
-    <!-- VIEW 3: KHU VỰC NỘP BÀI SIÊU TỐI GIẢN -->
-    <section id="view-submission" class="hidden">
-      <div id="submission-container">
-        <!-- Render bởi JS -->
-      </div>
-    </section>
-
-    <!-- VIEW 4: BẢNG VINH DANH SẢN PHẨM (SHOWCASE) -->
-    <section id="view-showcase" class="hidden space-y-6">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span class="badge bg-amber-100 text-amber-800 mb-1">Góc chia sẻ sản phẩm số</span>
-          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Bảng Vinh danh Lớp 5A2</h2>
-          <p class="text-sm text-slate-600">Nơi trưng bày các sản phẩm sáng tạo và lời nhận xét của thầy cô</p>
-        </div>
-        <button onclick="navigateTo('submission')" class="btn btn-primary" style="background-color: #2E4057;">
-          📸 Nộp thêm bài mới
-        </button>
-      </div>
-
-      <!-- Lưới sản phẩm đã nộp -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="showcase-grid">
-        <!-- Render bởi JS -->
-      </div>
-    </section>
-
+  <main id="main-content" class="site-main">
+    <section id="view-portal" aria-label="Trang chủ học tập"></section>
+    <section id="view-topic" class="hidden" aria-label="Chi tiết chủ đề WebQuest"></section>
+    <section id="view-submission" class="hidden" aria-label="Gửi sản phẩm nhóm"></section>
+    <section id="view-showcase" class="hidden" aria-label="Bảng Vinh danh Lớp 5A2"></section>
   </main>
 
-  <!-- ============================================================== -->
-  <!-- 3. FOOTER TRANG WEB (CHÂN TRANG ĐỘNG)                          -->
-  <!-- ============================================================== -->
-  <footer class="bg-white border-t border-slate-200 py-8 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500 space-y-2">
-      <p id="ui-footer-org" class="font-bold text-slate-700 text-sm">
-        TRƯỜNG TIỂU HỌC TRUNG NHỨT - QUẬN THỐT NỐT - THÀNH PHỐ CẦN THƠ
-      </p>
-      <p id="ui-footer-info">
-        Sản phẩm số thuộc đề tài Sáng kiến kinh nghiệm năm học 2026: 
-        <em>"Thiết kế WebQuest với sự hỗ trợ của công cụ AI trong dạy học một số chủ đề Lịch sử và Địa lí..."</em>
-      </p>
-      <p id="ui-footer-copyright" class="text-slate-400">
-        Xây dựng theo kiến trúc mở • Triển khai trên GitHub Pages • Tối ưu hoá cho học sinh lớp 5
-      </p>
+  <footer class="site-footer" id="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-col-main">
+        <p class="footer-org" id="footer-org-name">Trường Tiểu học Trung Nhứt, quận Thốt Nốt, thành phố Cần Thơ</p>
+        <p class="footer-skkn" id="footer-initiative-info">Sản phẩm số thuộc đề tài Sáng kiến kinh nghiệm năm học 2025 - 2026: Thiết kế và ứng dụng mô hình học tập WebQuest kết hợp Trợ lý Trí tuệ nhân tạo (AI) nhằm phát triển năng lực tự chủ và hợp tác cho học sinh lớp 5 trong môn Lịch sử và Địa lí tại Trường Tiểu học Trung Nhứt.</p>
+        <div class="footer-meta-row">
+          <div id="footer-sync-pill"></div>
+          <span class="footer-copy" id="footer-copyright">Mã nguồn mở cho giáo dục tiểu học • Triển khai trên GitHub Pages &amp; Google Drive</span>
+        </div>
+      </div>
+      <div class="footer-credits-box" id="footer-image-credits"></div>
     </div>
   </footer>
 
-  <!-- ============================================================== -->
-  <!-- 4. TRỢ LÝ AI SƯ PHẠM NỔI Ở GÓC PHẢI (FLOATING CHATBOT)         -->
-  <!-- ============================================================== -->
-  <div class="ai-chat-floating">
-    <!-- Cửa sổ Chat -->
-    <div id="ai-chat-window" class="ai-chat-window hidden mb-3">
-      <!-- Header chat -->
-      <div class="p-4 bg-slate-800 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          <span id="ai-header-name" class="font-bold text-sm">Trợ lý AI Sư phạm</span>
-        </div>
-        <button id="btn-close-ai-chat" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
+  <!-- Cửa sổ Trợ lý AI Sư phạm gợi mở (chỉ hiện khi bấm nút Trợ lý hoặc Hỏi gợi ý) -->
+  <section id="ai-chat-window" class="ai-chat-window hidden" aria-label="Trò chuyện với Trợ lý AI Sư phạm">
+    <header class="ai-chat-header">
+      <div class="ai-chat-head-copy">
+        <strong id="ai-header-name">Bác Ba Khảo Cổ</strong>
+        <span class="small">Chỉ gợi mở cách tìm ý trong SGK, không làm bài hộ</span>
       </div>
+      <button type="button" class="btn-icon-ghost" data-action="close-ai-chat" aria-label="Thu gọn hộp thoại Trợ lý">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
 
-      <!-- Danh sách tin nhắn -->
-      <div id="ai-messages-container" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50">
-        <!-- Render tin nhắn -->
-      </div>
+    <div id="ai-quick-prompts" class="ai-quick-bar"></div>
+    <div id="ai-messages-container" class="ai-messages-list"></div>
 
-      <!-- Câu hỏi gợi ý nhanh -->
-      <div class="p-2 border-t border-slate-200 bg-white">
-        <div class="text-[11px] font-bold text-slate-400 mb-1 px-1">CÂU HỎI GỢI Ý NHANH:</div>
-        <div id="ai-quick-prompts" class="space-y-1 max-h-24 overflow-y-auto">
-          <!-- Render bởi JS -->
-        </div>
-      </div>
+    <form id="ai-chat-form" class="ai-chat-form">
+      <input type="text" id="input-ai-msg" class="field-input" placeholder="Gõ câu hỏi của nhóm em..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary btn-sm">Gửi</button>
+    </form>
+  </section>
 
-      <!-- Ô nhập câu hỏi -->
-      <div class="p-3 border-t border-slate-200 bg-white flex gap-2">
-        <input type="text" id="input-ai-msg" placeholder="Hỏi Trợ lý AI..." class="flex-1 p-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-1 focus:ring-slate-800">
-        <button id="btn-send-ai-msg" class="btn btn-primary py-2 px-3 text-sm" style="background-color: #2E4057;">
-          Gửi
-        </button>
-      </div>
-    </div>
-
-    <!-- Nút tròn bấm để mở Chat -->
-    <button id="btn-toggle-ai-chat" class="btn btn-primary shadow-lg flex items-center gap-2 py-3 px-4 rounded-full" style="background-color: #2E4057;">
-      <span id="ai-floating-avatar" class="text-2xl">🏺</span>
-      <span class="font-bold text-sm hidden sm:inline" id="ai-floating-name">Trợ lý AI</span>
-    </button>
+  <!-- Cửa sổ Cài đặt Giáo viên (Framed Sheet App Screen) -->
+  <div id="admin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Cài đặt Giáo viên">
+    <div id="admin-modal-root" class="modal-dialog-wide"></div>
   </div>
 
-  <!-- ============================================================== -->
-  <!-- 5. MODAL BẢNG CÀI ĐẶT TOÀN DIỆN CHO GIÁO VIÊN (ADMIN STUDIO)    -->
-  <!-- ============================================================== -->
-  <div id="admin-modal" class="admin-modal-backdrop hidden">
-    <div class="admin-modal-content max-w-4xl">
-      <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-6">
-        <div>
-          <h3 class="text-xl font-extrabold text-slate-900">⚙️ Bảng Cài đặt & Quản trị Nội dung Giáo viên</h3>
-          <p class="text-xs text-slate-500">Tùy biến toàn bộ nội dung: Đầu trang, Chân trang, Chủ đề & Nhóm học sinh</p>
-        </div>
-        <button id="btn-close-admin" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
-      </div>
-
-      <!-- 1. Bảng xác thực mã PIN (TUYỆT ĐỐI KHÔNG HIỂN THỊ MÃ PIN TRÊN GIAO DIỆN) -->
-      <div id="admin-auth-panel" class="text-center py-10 space-y-4 max-w-sm mx-auto">
-        <span class="text-5xl block">🔐</span>
-        <h4 class="font-bold text-slate-800 text-lg">Xác thực quyền Giáo viên</h4>
-        <p class="text-xs text-slate-500">Vui lòng nhập mã PIN quản trị để tiếp tục:</p>
-        <input type="password" id="admin-pin-input" placeholder="••••••" class="w-full text-center p-3 rounded-xl border border-slate-300 font-bold text-xl tracking-widest focus:ring-2 focus:ring-slate-800 focus:outline-none">
-        <button onclick="verifyAdminPin()" class="btn btn-primary w-full py-3" style="background-color: #2E4057;">
-          Mở khoá Cài đặt
+  <!-- Cửa sổ Phóng to Ảnh tư liệu / Sản phẩm học sinh -->
+  <div id="lightbox-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Xem phóng to ảnh">
+    <div class="modal-dialog-lightbox">
+      <div class="lightbox-topbar">
+        <p id="lightbox-caption" class="lightbox-caption"></p>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="close-lightbox" aria-label="Đóng xem ảnh">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span>Đóng</span>
         </button>
       </div>
-
-      <!-- 2. Bảng Quản trị Studio khi đã xác thực -->
-      <div id="admin-studio-panel" class="hidden space-y-6">
-        
-        <!-- Thanh Tab chức năng quản trị -->
-        <div class="flex border-b border-slate-200 gap-2 overflow-x-auto">
-          <button type="button" class="admin-tab-btn active font-bold text-slate-900 border-b-2 border-slate-800 pb-2 px-3 text-sm" onclick="switchAdminTab('general')">
-            🏛️ Đầu trang & Chân trang
-          </button>
-          <button type="button" class="admin-tab-btn text-slate-500 pb-2 px-3 text-sm" onclick="switchAdminTab('topics')">
-            📚 Quản lý Chủ đề WebQuest
-          </button>
-          <button type="button" class="admin-tab-btn text-slate-500 pb-2 px-3 text-sm" onclick="switchAdminTab('groups')">
-            👥 Danh sách Nhóm học sinh
-          </button>
-          <button type="button" class="admin-tab-btn text-slate-500 pb-2 px-3 text-sm" onclick="switchAdminTab('security')">
-            💾 Sao lưu & Khôi phục dữ liệu
-          </button>
-        </div>
-
-        <!-- TAB 1: CẤU HÌNH ĐẦU TRANG & CHÂN TRANG -->
-        <div id="admin-tab-general" class="space-y-4">
-          <form onsubmit="saveGeneralConfig(event)" class="space-y-4">
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-              <h5 class="font-bold text-slate-800 text-sm">1. Thông tin Đầu trang (Header):</h5>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Khối lớp (Logo):</label>
-                  <input type="text" id="cfg-class-badge" class="w-full p-2.5 rounded-lg border border-slate-300 text-sm">
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tên trường:</label>
-                  <input type="text" id="cfg-school-name" class="w-full p-2.5 rounded-lg border border-slate-300 text-sm">
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tiêu đề chính:</label>
-                  <input type="text" id="cfg-site-title" class="w-full p-2.5 rounded-lg border border-slate-300 text-sm">
-                </div>
-              </div>
-            </div>
-
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-              <h5 class="font-bold text-slate-800 text-sm">2. Khung biểu ngữ chào đón (Hero Banner):</h5>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Dòng chữ nhỏ trên cùng (Tagline):</label>
-                <input type="text" id="cfg-hero-tagline" class="w-full p-2.5 rounded-lg border border-slate-300 text-sm">
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Tiêu đề lớn Hero Banner:</label>
-                <input type="text" id="cfg-hero-heading" class="w-full p-2.5 rounded-lg border border-slate-300 text-sm font-bold">
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Đoạn văn mô tả giới thiệu:</label>
-                <textarea id="cfg-hero-desc" rows="3" class="w-full p-2.5 rounded-lg border border-slate-300 text-sm"></textarea>
-              </div>
-            </div>
-
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-              <h5 class="font-bold text-slate-800 text-sm">3. Khung 4 Thẻ Chỉ số Thống kê nổi bật:</h5>
-              <p class="text-xs text-slate-500">Chỉnh sửa số lượng và dòng chú thích cho từng thẻ thống kê ở trang chủ:</p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div class="p-3 bg-white rounded-lg border border-slate-200">
-                  <span class="text-xs font-bold text-slate-500 block mb-1">Thẻ 1:</span>
-                  <input type="text" id="cfg-stat-val-0" placeholder="04" class="w-full p-2 mb-2 rounded border border-slate-300 text-base font-bold text-slate-800" title="Giá trị số">
-                  <input type="text" id="cfg-stat-lbl-0" placeholder="Chủ đề tích hợp" class="w-full p-2 rounded border border-slate-300 text-xs" title="Dòng chú thích">
-                </div>
-                <div class="p-3 bg-white rounded-lg border border-slate-200">
-                  <span class="text-xs font-bold text-slate-500 block mb-1">Thẻ 2:</span>
-                  <input type="text" id="cfg-stat-val-1" placeholder="35" class="w-full p-2 mb-2 rounded border border-slate-300 text-base font-bold text-amber-700" title="Giá trị số">
-                  <input type="text" id="cfg-stat-lbl-1" placeholder="Học sinh 5A2" class="w-full p-2 rounded border border-slate-300 text-xs" title="Dòng chú thích">
-                </div>
-                <div class="p-3 bg-white rounded-lg border border-slate-200">
-                  <span class="text-xs font-bold text-slate-500 block mb-1">Thẻ 3:</span>
-                  <input type="text" id="cfg-stat-val-2" placeholder="100%" class="w-full p-2 mb-2 rounded border border-slate-300 text-base font-bold text-emerald-700" title="Giá trị số">
-                  <input type="text" id="cfg-stat-lbl-2" placeholder="Tài nguyên an toàn" class="w-full p-2 rounded border border-slate-300 text-xs" title="Dòng chú thích">
-                </div>
-                <div class="p-3 bg-white rounded-lg border border-slate-200">
-                  <span class="text-xs font-bold text-slate-500 block mb-1">Thẻ 4:</span>
-                  <input type="text" id="cfg-stat-val-3" placeholder="01 Chạm" class="w-full p-2 mb-2 rounded border border-slate-300 text-base font-bold text-blue-700" title="Giá trị số">
-                  <input type="text" id="cfg-stat-lbl-3" placeholder="Nộp bài Camera & Mic" class="w-full p-2 rounded border border-slate-300 text-xs" title="Dòng chú thích">
-                </div>
-              </div>
-            </div>
-
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-              <h5 class="font-bold text-slate-800 text-sm">4. Thông tin Chân trang (Footer):</h5>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Tên đơn vị chủ quản (Dòng 1):</label>
-                <input type="text" id="cfg-footer-org" class="w-full p-2.5 rounded-lg border border-slate-300 text-sm">
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Thông tin đề tài Sáng kiến (Dòng 2):</label>
-                <textarea id="cfg-footer-info" rows="2" class="w-full p-2.5 rounded-lg border border-slate-300 text-sm"></textarea>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú bản quyền / công nghệ (Dòng 3):</label>
-                <input type="text" id="cfg-footer-copyright" class="w-full p-2.5 rounded-lg border border-slate-300 text-sm">
-              </div>
-            </div>
-
-            <div class="flex justify-end">
-              <button type="submit" class="btn btn-primary" style="background-color: #10B981;">
-                💾 Lưu cập nhật Trang chủ & Chân trang
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- TAB 2: QUẢN LÝ CHỦ ĐỀ & 6 BƯỚC WEBQUEST -->
-        <div id="admin-tab-topics" class="hidden space-y-4">
-          <div class="flex items-center justify-between">
-            <h5 class="font-bold text-slate-800 text-sm">Danh sách các chủ đề bài học:</h5>
-            <button onclick="openAddNewTopicForm()" class="btn btn-secondary text-xs">
-              ➕ Thêm chủ đề mới
-            </button>
-          </div>
-
-          <div class="space-y-3" id="admin-topics-list">
-            <!-- Render danh sách chủ đề -->
-          </div>
-
-          <!-- Form chỉnh sửa chi tiết 1 chủ đề -->
-          <div id="admin-edit-form-box" class="hidden p-5 rounded-2xl border border-slate-300 bg-slate-50 space-y-4 mt-4">
-            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
-              <h5 class="font-bold text-slate-900 text-base" id="admin-topic-form-title">Chỉnh sửa nội dung bài học:</h5>
-              <button type="button" onclick="document.getElementById('admin-edit-form-box').classList.add('hidden')" class="text-xs text-slate-500 hover:text-slate-800">
-                Đóng form ✕
-              </button>
-            </div>
-            
-            <form onsubmit="saveTopicFromAdmin(event)" class="space-y-4">
-              <input type="hidden" id="admin-edit-topic-id">
-              
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Số thứ tự chủ đề:</label>
-                  <input type="text" id="admin-edit-number" placeholder="Chủ đề 2" class="w-full p-2 rounded-lg border border-slate-300 text-sm">
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Tên chủ đề:</label>
-                  <input type="text" id="admin-edit-title" class="w-full p-2 rounded-lg border border-slate-300 text-sm font-semibold">
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Mã màu chủ đạo (Hex):</label>
-                  <input type="text" id="admin-edit-color" placeholder="#7D5A38" class="w-full p-2 rounded-lg border border-slate-300 text-sm">
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Tiêu đề phụ / Slogan:</label>
-                <input type="text" id="admin-edit-subtitle" class="w-full p-2 rounded-lg border border-slate-300 text-sm">
-              </div>
-
-              <!-- 6 Bước WebQuest -->
-              <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-2">
-                <span class="text-xs font-bold text-slate-800 block">Bước 1: Lời mở đầu (Introduction)</span>
-                <textarea id="admin-edit-intro" rows="3" class="w-full p-2 rounded-lg border border-slate-300 text-xs" placeholder="Nội dung lời dẫn..."></textarea>
-                <input type="text" id="admin-edit-quote" placeholder="Câu trích dẫn truyền cảm hứng..." class="w-full p-2 rounded-lg border border-slate-300 text-xs italic">
-              </div>
-
-              <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-2">
-                <span class="text-xs font-bold text-slate-800 block">Bước 2: Nhiệm vụ (Task - mô tả chung)</span>
-                <textarea id="admin-edit-task-desc" rows="2" class="w-full p-2 rounded-lg border border-slate-300 text-xs" placeholder="Mô tả nhiệm vụ các nhóm..."></textarea>
-              </div>
-
-              <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-2">
-                <span class="text-xs font-bold text-slate-800 block">Bước 6: Kết luận & Huy hiệu (Conclusion)</span>
-                <textarea id="admin-edit-conclusion" rows="2" class="w-full p-2 rounded-lg border border-slate-300 text-xs" placeholder="Lời chúc mừng và đúc kết..."></textarea>
-                <input type="text" id="admin-edit-badge" placeholder="Tên huy hiệu trao thưởng (Ví dụ: Nhà Sử Học Nhí)..." class="w-full p-2 rounded-lg border border-slate-300 text-xs">
-              </div>
-
-              <!-- Cấu hình Trợ lý AI -->
-              <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-2">
-                <span class="text-xs font-bold text-slate-800 block">Trợ lý AI đồng hành của chủ đề này:</span>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <input type="text" id="admin-edit-botavatar" placeholder="Icon (🏺, 🎖️...)" class="p-2 rounded-lg border border-slate-300 text-xs">
-                  <input type="text" id="admin-edit-botname" placeholder="Tên Bot (Bác Ba Khảo Cổ...)" class="p-2 rounded-lg border border-slate-300 text-xs font-bold">
-                  <input type="text" id="admin-edit-botrole" placeholder="Vai trò sư phạm..." class="p-2 rounded-lg border border-slate-300 text-xs">
-                </div>
-                <textarea id="admin-edit-botwelcome" rows="2" placeholder="Lời chào đầu khi học sinh bấm mở chat..." class="w-full p-2 rounded-lg border border-slate-300 text-xs"></textarea>
-                <textarea id="admin-edit-botprompt" rows="2" placeholder="System Prompt quy tắc sư phạm..." class="w-full p-2 rounded-lg border border-slate-300 text-xs"></textarea>
-              </div>
-
-              <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="document.getElementById('admin-edit-form-box').classList.add('hidden')" class="btn btn-secondary text-xs">
-                  Hủy bỏ
-                </button>
-                <button type="submit" class="btn btn-primary text-xs" style="background-color: #10B981;">
-                  💾 Lưu bài học này ngay
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-
-        <!-- TAB 3: DANH SÁCH NHÓM HỌC SINH -->
-        <div id="admin-tab-groups" class="hidden space-y-4">
-          <form onsubmit="saveGroupsConfig(event)" class="space-y-4">
-            <p class="text-xs text-slate-600">Thầy/Cô có thể đổi tên và biểu tượng của 4 nhóm học sinh lớp 5A2:</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="admin-groups-inputs">
-              <!-- Render tự động bởi JS -->
-            </div>
-            <div class="flex justify-end">
-              <button type="submit" class="btn btn-primary" style="background-color: #10B981;">
-                💾 Lưu danh sách Nhóm học sinh
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- TAB 4: SAO LƯU & KHÔI PHỤC DỮ LIỆU -->
-        <div id="admin-tab-security" class="hidden space-y-4">
-          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-            <h5 class="font-bold text-slate-800 text-sm">Sao lưu và Khôi phục dữ liệu:</h5>
-            <p class="text-xs text-slate-500">Thầy/Cô có thể tải file sao lưu về máy để lưu trữ hoặc khôi phục lại dữ liệu gốc:</p>
-            <div class="flex flex-wrap gap-2 pt-2">
-              <button type="button" onclick="exportTopicsJson()" class="btn btn-secondary text-xs">
-                📥 Tải file sao lưu topics.json
-              </button>
-              <button type="button" onclick="exportSiteConfigJson()" class="btn btn-secondary text-xs">
-                📥 Tải file sao lưu site_config.json
-              </button>
-              <button type="button" onclick="resetToFactoryDefault()" class="btn btn-secondary text-xs text-red-600 hover:bg-red-50">
-                🔄 Khôi phục toàn bộ dữ liệu gốc
-              </button>
-            </div>
-          </div>
-        </div>
-
+      <div class="lightbox-stage">
+        <img id="lightbox-img" src="" alt="Ảnh phóng to" />
       </div>
     </div>
   </div>
 
-  <!-- Canvas Pháo hoa Confetti -->
-  <canvas id="confetti-canvas"></canvas>
+  <!-- Hộp thoại chúc mừng nhận Huy hiệu sau khi nộp bài -->
+  <div id="badge-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="badge-modal-name">
+    <div class="modal-dialog-badge">
+      <div class="badge-celebration-icon" aria-hidden="true">
+        <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+      </div>
+      <span class="badge-sub-pill">Gửi bài thành công</span>
+      <h2 id="badge-modal-name" class="badge-title">Huy hiệu: Nhà Khám Phá 5A2</h2>
+      <p id="badge-modal-desc" class="muted">Sản phẩm của nhóm em đã xuất hiện trên Bảng Vinh danh lớp 5A2.</p>
+      <div class="badge-actions">
+        <button type="button" class="btn btn-primary" data-action="go-showcase">Xem trên Bảng Vinh danh</button>
+        <button type="button" class="btn btn-secondary" data-action="close-badge-modal">Đóng</button>
+      </div>
+    </div>
+  </div>
 
-  <!-- Script điều khiển ứng dụng -->
-  <script src="assets/js/app.js"></script>
+  <script type="module" src="assets/js/app.js"></script>
 </body>
 </html>
